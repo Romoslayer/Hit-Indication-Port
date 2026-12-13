@@ -5,8 +5,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 // Hit Indication by Hamester and Axovoxel (https://github.com/TheHamester/HitIndicator), licensed
-// under CC BY-SA 4.0. This is a modified, unofficial port to Minecraft 26.2/26.3 on Fabric and
-// NeoForge, distributed under the same license. See NOTICE.md for the list of changes.
+// under CC BY-SA 4.0. This is a modified, unofficial port to Minecraft 26.2/26.3/26.4 on Fabric,
+// NeoForge and Forge, distributed under the same license. See NOTICE.md for the list of changes.
 //
 // Trans Rights!!
 

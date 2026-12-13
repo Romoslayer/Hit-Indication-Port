@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.rosymaple.hitindication.config.HitIndicatorClientConfigs;
 import com.rosymaple.hitindication.config.HitIndicatorClientConfigs.Values;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,8 +62,8 @@ public final class FabricClientConfig implements Values {
         void clamp() {
             maxIndicatorCount = Math.max(maxIndicatorCount, 0);
             indicatorFadeRateTicks = Math.max(indicatorFadeRateTicks, 0);
-            indicatorOpacity = Mth.clamp(indicatorOpacity, 0, 100);
-            indicatorDefaultScale = Mth.clamp(indicatorDefaultScale, 0, 100);
+            indicatorOpacity = Math.clamp(indicatorOpacity, 0, 100);
+            indicatorDefaultScale = Math.clamp(indicatorDefaultScale, 0, 100);
             distanceFromCrosshair = Math.max(distanceFromCrosshair, MIN_DISTANCE_FROM_CROSSHAIR);
             distanceScalingCutoff = Math.max(distanceScalingCutoff, 0);
             if (hitIndicatorColor == null) hitIndicatorColor = DEFAULT_HIT_INDICATOR_COLOR;

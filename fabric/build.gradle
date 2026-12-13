@@ -33,7 +33,7 @@ loom {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraftVersion}"
-	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.findProperty("mc_${mcKey}_fabric_loader") ?: loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.property("mc_${mcKey}_fabric_api")}"
 
 	// Soft dependencies: never required at runtime, never bundled.

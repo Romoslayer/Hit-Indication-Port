@@ -27,7 +27,7 @@ under the same license.
 
 ## This port
 
-Port of version 2.0 to Minecraft 26.2 and 26.3, for Fabric, NeoForge and Forge, by Romoslayer.
+Port of version 2.0 to Minecraft 26.2, 26.3 and 26.4, for Fabric, NeoForge and Forge, by Romoslayer.
 
 **License:** this port, as an adaptation of a CC BY-SA 4.0 work, is itself licensed under
 **CC BY-SA 4.0**. The full license text is in [`LICENSE`](LICENSE) and is included in every jar.
@@ -41,7 +41,7 @@ The work is provided as-is, without warranties of any kind, as set out in sectio
 
 Gameplay behaviour and every config option are kept from version 2.0. Changed:
 
-- **Mod loaders and Minecraft version.** Rewritten from Forge 1.18.2 to Minecraft 26.2/26.3 on
+- **Mod loaders and Minecraft version.** Rewritten from Forge 1.18.2 to Minecraft 26.2/26.3/26.4 on
   Fabric, NeoForge and Forge. The code is split into a shared `common` module and thin `fabric`,
   `neoforge` and `forge` modules.
 - **Rendering.** Ported from `PoseStack`/`RenderSystem` shader-colour calls to 26.x's

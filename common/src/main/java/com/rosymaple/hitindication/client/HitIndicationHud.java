@@ -11,7 +11,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -56,7 +55,15 @@ public class HitIndicationHud {
     private static int hitColor = 0xFF0000;
     private static int blockColor = 0x0000FF;
 
+    /**
+     * The HUD element callback for loaders whose callback also passes a {@link DeltaTracker} (all of
+     * them before Minecraft 26.4). A method reference picks whichever overload the loader needs.
+     */
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        render(graphics);
+    }
+
+    public static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if(player == null || mc.level == null)
@@ -144,7 +151,7 @@ public class HitIndicationHud {
     private static void drawHitMarker(GuiGraphicsExtractor graphics, HitMarker hitMarker, int screenMiddleX, int screenMiddleY) {
         float opacity = hitMarker.getType() == HitMarkerType.CRIT ? 0.3F : 0.6F;
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, markerTexture(hitMarker.getType(), hitMarker.getLifeTime()),
+        GuiBlit.blit(graphics, markerTexture(hitMarker.getType(), hitMarker.getLifeTime()),
                 screenMiddleX - MARKER_WIDTH / 2, screenMiddleY - MARKER_HEIGHT / 2,
                 0, 0, MARKER_WIDTH, MARKER_HEIGHT, MARKER_WIDTH, MARKER_HEIGHT,
                 ARGB.white(opacity));
@@ -197,7 +204,7 @@ public class HitIndicationHud {
         float opacity = hit.getLifeTime() >= 25
                 ? configuredOpacity
                 : configuredOpacity * hit.getLifeTime() / 25.0F;
-        opacity = Mth.clamp(opacity / 100.0F, 0.0F, 1.0F);
+        opacity = Math.clamp(opacity / 100.0F, 0.0F, 1.0F);
 
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
@@ -207,7 +214,7 @@ public class HitIndicationHud {
             pose.translate(-centerX, -centerY);
         }
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, indicatorTexture(hit, style), posX, posY,
+        GuiBlit.blit(graphics, indicatorTexture(hit, style), posX, posY,
                 0, 0, scaledTextureWidth, scaledTextureHeight, scaledTextureWidth, scaledTextureHeight,
                 indicatorColor(hit, opacity));
 

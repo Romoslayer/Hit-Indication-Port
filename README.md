@@ -1,7 +1,7 @@
 # Hit Indication (Port)
 
 Hit indicators that show where damage came from, as in Call of Duty or Halo, ported to
-**Minecraft 26.2 and 26.3** for **Fabric**, **NeoForge** and **Forge**. Builds for
+**Minecraft 26.2, 26.3 and 26.4** for **Fabric**, **NeoForge** and **Forge**. Builds for
 **Minecraft 1.21.1** (all three loaders) come from the
 [`mc1.21.1`](https://github.com/Romoslayer/Hit-Indication-Port/tree/mc1.21.1) branch.
 
@@ -45,11 +45,11 @@ distant hits.
 
 ## Requirements
 
-| | Minecraft 26.2 | Minecraft 26.3 |
-|---|---|---|
-| Fabric | Fabric Loader 0.19.5+, Fabric API | Fabric Loader 0.19.5+, Fabric API |
-| NeoForge | NeoForge 26.2.x | NeoForge 26.3.x |
-| Forge | Forge 65.x | Forge 66.x |
+| | Minecraft 26.2 | Minecraft 26.3 | Minecraft 26.4 |
+|---|---|---|---|
+| Fabric | Fabric Loader 0.19.5+, Fabric API | Fabric Loader 0.19.5+, Fabric API | Fabric Loader 0.20.0+, Fabric API |
+| NeoForge | NeoForge 26.2.x | NeoForge 26.3.x | NeoForge 26.4.x |
+| Forge | Forge 65.x | Forge 66.x | Forge 67.x |
 
 Java 25.
 
@@ -58,7 +58,11 @@ Java 25.
 ```bash
 ./gradlew buildAll            # Fabric, NeoForge and Forge for 26.3
 ./gradlew buildAll -Pmc=26.2  # Fabric, NeoForge and Forge for 26.2
+./gradlew buildAll -Pmc=26.4  # Fabric, NeoForge and Forge for 26.4
 ```
+
+The few classes that differ between Minecraft versions live in `src/before26.4` (26.2 and 26.3) and
+`src/since26.4` (26.4) of `common/` and the loader modules; everything else is shared.
 
 Jars land in `fabric/build/libs/`, `neoforge/build/libs/` and `forge/build/libs/`.
 

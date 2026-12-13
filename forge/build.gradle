@@ -42,8 +42,8 @@ processResources {
 	def minecraft = minecraftVersion
 	def mcRange = minecraftRange
 	// The resource pack format of each Minecraft version, as its Forge MDK writes it.
-	def packFormat = [ '26.2': 107, '26.3': 121 ][minecraftVersion]
-	def packMinFormat = [ '26.2': '[107, 1]', '26.3': '121' ][minecraftVersion]
+	def packFormat = [ '26.2': 107, '26.3': 121, '26.4': 129 ][minecraftVersion]
+	def packMinFormat = [ '26.2': '[107, 1]', '26.3': '121', '26.4': '129' ][minecraftVersion]
 	inputs.property 'version', version
 	inputs.property 'minecraft', minecraft
 	inputs.property 'minecraftRange', mcRange

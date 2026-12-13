@@ -20,9 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
     @Shadow
-    public abstract boolean canBeAffected(MobEffectInstance newEffect);
-
-    @Shadow
     public abstract boolean isDeadOrDying();
 
     /**
@@ -32,7 +29,7 @@ public abstract class LivingEntityMixin {
     @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"))
     private void hitindication$onAddEffect(MobEffectInstance newEffect, @Nullable Entity source, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity self = (LivingEntity)(Object)this;
-        if(!self.level().isClientSide() && canBeAffected(newEffect))
+        if(!self.level().isClientSide() && self.canBeAffected(newEffect))
             HitEvents.onEffectApplied(self, newEffect, source);
     }
 

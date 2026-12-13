@@ -1,7 +1,7 @@
 # Changelog
 
 Versions follow the original mod's feature version. The Minecraft version is a build suffix
-(`2.0.0+26.3`). All builds (Fabric, NeoForge and Forge, for 26.2 and 26.3) are released together.
+(`2.0.0+26.3`). All builds (Fabric, NeoForge and Forge, for 26.2, 26.3 and 26.4) are released together.
 
 ## 2.0.1
 
@@ -15,6 +15,9 @@ New:
 - Minecraft 1.21.1 support: Fabric, NeoForge (21.1) and Forge (52) builds with the same features,
   config files and keys as the 26.x builds (`2.0.1+1.21.1`, Java 21). Built from the `mc1.21.1`
   branch and released after the 26.x jars, under the same version.
+- Minecraft 26.4 support: Fabric (Fabric Loader 0.20+), NeoForge (26.4) and Forge (67) builds with
+  the same features, config files and keys (`2.0.1+26.4`). Released after the other jars, under
+  the same version.
 
 Fixes:
 

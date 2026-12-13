@@ -5,7 +5,7 @@
 subprojects {
 	apply plugin: 'java'
 
-	// Which Minecraft version this build targets. Pass -Pmc=26.2 to build for 26.2 instead.
+	// Which Minecraft version this build targets. Pass -Pmc=26.2 or -Pmc=26.4 to build for another version.
 	ext.minecraftVersion = project.findProperty('mc') ?: '26.3'
 	ext.mcKey = ext.minecraftVersion.replace('.', '_')
 	ext.modVersion = "${project.mod_version}+${ext.minecraftVersion}"
@@ -20,6 +20,11 @@ subprojects {
 	// Both loaders compile the same shared sources.
 	sourceSets.main.java.srcDir rootProject.file('common/src/main/java')
 	sourceSets.main.resources.srcDir rootProject.file('common/src/main/resources')
+	// The few classes that differ between Minecraft versions, in common/ and in each loader module:
+	// src/before26.4 is used for 26.2 and 26.3, src/since26.4 for 26.4.
+	ext.versionSrc = (ext.minecraftVersion in ['26.2', '26.3']) ? 'before26.4' : 'since26.4'
+	sourceSets.main.java.srcDir rootProject.file("common/src/${ext.versionSrc}/java")
+	sourceSets.main.java.srcDir file("src/${ext.versionSrc}/java")
 
 	// Unit tests for the logic that needs no running game. Shared tests run once per loader.
 	sourceSets.test.java.srcDir rootProject.file('common/src/test/java')

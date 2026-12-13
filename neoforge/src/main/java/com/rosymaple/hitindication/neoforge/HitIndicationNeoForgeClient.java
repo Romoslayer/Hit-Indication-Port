@@ -1,7 +1,6 @@
 package com.rosymaple.hitindication.neoforge;
 
 import com.rosymaple.hitindication.HitIndication;
-import com.rosymaple.hitindication.client.HitIndicationHud;
 import com.rosymaple.hitindication.client.ModKeyBindings;
 import com.rosymaple.hitindication.config.HitIndicatorClientConfigs;
 import com.rosymaple.hitindication.latesthits.ClientLatestHits;
@@ -16,7 +15,6 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -38,7 +36,7 @@ public class HitIndicationNeoForgeClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modBus.addListener(HitIndicationNeoForgeClient::registerKeyMappings);
-        modBus.addListener(HitIndicationNeoForgeClient::registerGuiLayers);
+        NeoForgeHudLayer.register(modBus);
 
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> ModKeyBindings.onClientTick(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientLatestHits.clear());
@@ -52,9 +50,5 @@ public class HitIndicationNeoForgeClient {
         KeyMapping.Category category = new KeyMapping.Category(ModKeyBindings.CATEGORY_ID);
         event.registerCategory(category);
         ModKeyBindings.create(category).forEach(event::register);
-    }
-
-    private static void registerGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAboveAll(HitIndicationHud.LAYER_ID, HitIndicationHud::render);
     }
 }
