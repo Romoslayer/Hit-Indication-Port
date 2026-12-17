@@ -5,8 +5,7 @@ import com.rosymaple.hitindication.event.HitEvents;
 import com.rosymaple.hitindication.latesthits.ClientLatestHits;
 import com.rosymaple.hitindication.networking.AddHitIndicatorS2CPacket;
 import com.rosymaple.hitindication.networking.SetHitMarkerS2CPacket;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import com.rosymaple.hitindication.networking.HitIndicationPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrownPotion;
@@ -25,39 +24,47 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.network.Channel;
-import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
 
 @Mod(HitIndication.MODID)
 public final class HitIndicationForge {
-    // Optional on both sides: vanilla clients can join a server running the mod, and a client with
-    // it can join a server without it. The handlers run on the client's main thread.
-    static final Channel<CustomPacketPayload> CHANNEL = ChannelBuilder
-            .named(HitIndication.id("main"))
-            .networkProtocolVersion(1)
-            .optional()
-            .payloadChannel()
-                .play()
-                    .clientbound()
-                        .addMain(AddHitIndicatorS2CPacket.TYPE, AddHitIndicatorS2CPacket.STREAM_CODEC, (payload, context) ->
-                                ClientLatestHits.addHitIndicator(payload.x(), payload.y(), payload.z(),
-                                        payload.indicatorType(), payload.damagePercent(), payload.negativeEffectPotion()))
-                        .addMain(SetHitMarkerS2CPacket.TYPE, SetHitMarkerS2CPacket.STREAM_CODEC, (payload, context) ->
-                                ClientLatestHits.setHitMarker(payload.markerType()))
-            .build();
+    private static final String PROTOCOL = "1";
 
-    public HitIndicationForge(FMLJavaModLoadingContext context) {
+    // Optional on both sides: vanilla clients can join a server running the mod, and a client with
+    // it can join a server without it.
+    static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(HitIndication.id("main"),
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), NetworkRegistry.acceptMissingOr(PROTOCOL));
+
+    static {
+        // The handlers run on the client's main thread.
+        CHANNEL.messageBuilder(AddHitIndicatorS2CPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(AddHitIndicatorS2CPacket::write)
+                .decoder(AddHitIndicatorS2CPacket::read)
+                .consumerMainThread((packet, context) -> ClientLatestHits.addHitIndicator(packet.x(), packet.y(), packet.z(),
+                        packet.indicatorType(), packet.damagePercent(), packet.negativeEffectPotion()))
+                .add();
+        CHANNEL.messageBuilder(SetHitMarkerS2CPacket.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SetHitMarkerS2CPacket::write)
+                .decoder(SetHitMarkerS2CPacket::read)
+                .consumerMainThread((packet, context) -> ClientLatestHits.setHitMarker(packet.markerType()))
+                .add();
+    }
+
+    public HitIndicationForge() {
         HitIndication.setPlatform(new HitIndication.Platform() {
             @Override
-            public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
-                HitIndicationForge.sendToPlayer(player, payload);
+            public void sendToPlayer(ServerPlayer player, HitIndicationPacket packet) {
+                HitIndicationForge.sendToPlayer(player, packet);
             }
 
             // Forge's Player#blockUsingShield asks the attacker's weapon, so modded weapons can
             // disable shields too.
             @Override
             public boolean disablesShield(LivingEntity attacker, LivingEntity blocker) {
-                return attacker.getWeaponItem().canDisableShield(blocker.getUseItem(), blocker, attacker);
+                return attacker.getMainHandItem().canDisableShield(blocker.getUseItem(), blocker, attacker);
             }
         });
 
@@ -69,18 +76,20 @@ public final class HitIndicationForge {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, HitIndicationForge::onCriticalHit);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, HitIndicationForge::onProjectileImpact);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, HitIndicationForge::onEffectAdded);
-        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent.Post event) -> HitEvents.onServerTickEnd());
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
+            if (event.phase == TickEvent.Phase.END)
+                HitEvents.onServerTickEnd();
+        });
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> HitEvents.onServerStopped());
 
         if (FMLEnvironment.dist == Dist.CLIENT)
-            HitIndicationForgeClient.init(context);
+            HitIndicationForgeClient.init(FMLJavaModLoadingContext.get().getModEventBus());
     }
 
-    private static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+    private static void sendToPlayer(ServerPlayer player, HitIndicationPacket packet) {
         // Players whose client does not have the mod are simply skipped.
-        Connection connection = player.connection.getConnection();
-        if (CHANNEL.isRemotePresent(connection))
-            CHANNEL.send(payload, connection);
+        if (CHANNEL.isRemotePresent(player.connection.connection))
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 
     // Fired while LivingEntity#hurt works out how much a shield stops; the hit goes on after.
@@ -111,10 +120,11 @@ public final class HitIndicationForge {
             HitEvents.onCriticalHit(player);
     }
 
-    // The potion only shatters (onHit) when no mod changed the impact result.
+    // A cancelled impact never reaches this lowest-priority listener. Forge 47.4 also lets mods change
+    // the impact result, which NeoForge 47.1 (built from these same sources) does not have; when the
+    // potion then does not shatter it applies no effects, so marking it here is harmless.
     private static void onProjectileImpact(ProjectileImpactEvent event) {
-        if (event.getImpactResult() == ProjectileImpactEvent.ImpactResult.DEFAULT
-                && event.getProjectile() instanceof ThrownPotion potion)
+        if (event.getProjectile() instanceof ThrownPotion potion)
             HitEvents.onPotionImpact(potion);
     }
 

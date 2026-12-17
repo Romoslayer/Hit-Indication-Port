@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Fabric's stand-in for NeoForge's projectile impact event: marks the potion as shattering, so the
+ * Fabric's stand-in for Forge's projectile impact event: marks the potion as shattering, so the
  * effects its splash applies can be told apart from other effects.
  */
 @Mixin(ThrownPotion.class)

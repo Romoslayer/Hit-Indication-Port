@@ -21,12 +21,9 @@ public abstract class LivingEntityMixin {
     @Shadow
     public abstract boolean canBeAffected(MobEffectInstance newEffect);
 
-    @Shadow
-    public abstract boolean isDeadOrDying();
-
     /**
      * Fabric has no mob effect event. This is where vanilla decides whether an effect applies at
-     * all, matching where NeoForge's MobEffectEvent.Added fires.
+     * all, matching where Forge's MobEffectEvent.Added fires.
      */
     @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"))
     private void hitindication$onAddEffect(MobEffectInstance newEffect, @Nullable Entity source, CallbackInfoReturnable<Boolean> cir) {
@@ -37,7 +34,7 @@ public abstract class LivingEntityMixin {
 
     /**
      * One frame per hit, so a hit nested inside another (from some mod) keeps its own damage. On
-     * 1.21.1 hurt also runs on the client, where it does nothing; the frames are server-only.
+     * 1.20.1 hurt also runs on the client, where it does nothing; the frames are server-only.
      */
     @WrapMethod(method = "hurt")
     private boolean hitindication$trackHit(DamageSource source, float damage, Operation<Boolean> original) {
@@ -54,13 +51,13 @@ public abstract class LivingEntityMixin {
     }
 
     /**
-     * Fabric's AFTER_DAMAGE skips hits that leave the entity dying, so those are reported from
-     * here, at the same point and with the same values (NeoForge's damage event covers them too).
+     * Every hit that gets through LivingEntity#hurt ends here, fatal or not (Fabric API 0.92 has no
+     * AFTER_DAMAGE event on 1.20.1). Earlier returns are hits the game ignored: invulnerable,
+     * already dead, or not stronger than the last one during the damage cooldown.
      */
     @Inject(method = "hurt", at = @At("TAIL"))
-    private void hitindication$afterFatalDamage(DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir,
-                                                @Local(ordinal = 0) boolean blocked) {
-        if(isDeadOrDying())
-            HitIndicationFabric.afterDamage((LivingEntity)(Object)this, source, damage, blocked);
+    private void hitindication$afterDamage(DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir,
+                                           @Local(ordinal = 0) boolean blocked) {
+        HitIndicationFabric.afterDamage((LivingEntity)(Object)this, source, damage, blocked);
     }
 }

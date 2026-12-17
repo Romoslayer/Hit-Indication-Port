@@ -27,7 +27,8 @@ public class ClientLatestHits {
         if(hasNegativeEffects && !config.displayHitsFromNegativePotions())
             return;
 
-        damagePercent = Math.clamp(damagePercent, 0, MAX_DAMAGE_PERCENT);
+        // Java 17 has no Math.clamp.
+        damagePercent = Math.max(0, Math.min(damagePercent, MAX_DAMAGE_PERCENT));
         latestHitIndicators.add(new HitIndicator(x, y, z, hitIndicatorType, damagePercent, config.fadeRate()));
         trimToCap(config.maxIndicatorCount());
     }

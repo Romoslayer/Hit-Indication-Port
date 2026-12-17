@@ -9,7 +9,7 @@
 		"Axovoxel"
 	],
 	"contributors": [
-		"Romoslayer (Fabric/NeoForge/Forge port to Minecraft 1.21.1, 26.2 and 26.3)",
+		"Romoslayer (Fabric/NeoForge/Forge port to Minecraft 1.20.1, 1.21.1, 26.2, 26.3 and 26.4)",
 		"HaHaWTH (Simplified and Traditional Chinese localization)",
 		"Emik (Swedish and toki pona localization)",
 		"Enitoni (Norwegian localization)",
@@ -41,7 +41,7 @@
 	"depends": {
 		"fabricloader": ">=0.19.5",
 		"minecraft": "${minecraft}",
-		"java": ">=21",
+		"java": ">=17",
 		"fabric-api": "*"
 	},
 	"suggests": {

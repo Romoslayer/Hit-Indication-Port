@@ -10,7 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 import java.util.List;
 
 /**
- * The three toggle keys. The loader registers the mappings this class builds. On 1.21.1 a key
+ * The three toggle keys. The loader registers the mappings this class builds. On 1.20.1 a key
  * category is just the translation key of its heading on the Controls screen.
  */
 public class ModKeyBindings {

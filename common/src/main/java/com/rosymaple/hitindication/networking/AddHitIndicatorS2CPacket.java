@@ -1,27 +1,31 @@
 package com.rosymaple.hitindication.networking;
 
 import com.rosymaple.hitindication.HitIndication;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
 /** Server to client: a hit indicator pointing at (x, y, z). */
 public record AddHitIndicatorS2CPacket(double x, double y, double z, int indicatorType, int damagePercent, boolean negativeEffectPotion)
-        implements CustomPacketPayload {
-    public static final Type<AddHitIndicatorS2CPacket> TYPE = new Type<>(HitIndication.id("add_hit_indicator"));
+        implements HitIndicationPacket {
+    public static final ResourceLocation ID = HitIndication.id("add_hit_indicator");
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, AddHitIndicatorS2CPacket> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.DOUBLE, AddHitIndicatorS2CPacket::x,
-            ByteBufCodecs.DOUBLE, AddHitIndicatorS2CPacket::y,
-            ByteBufCodecs.DOUBLE, AddHitIndicatorS2CPacket::z,
-            ByteBufCodecs.VAR_INT, AddHitIndicatorS2CPacket::indicatorType,
-            ByteBufCodecs.VAR_INT, AddHitIndicatorS2CPacket::damagePercent,
-            ByteBufCodecs.BOOL, AddHitIndicatorS2CPacket::negativeEffectPotion,
-            AddHitIndicatorS2CPacket::new);
+    public static AddHitIndicatorS2CPacket read(FriendlyByteBuf buf) {
+        return new AddHitIndicatorS2CPacket(buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public void write(FriendlyByteBuf buf) {
+        buf.writeDouble(x);
+        buf.writeDouble(y);
+        buf.writeDouble(z);
+        buf.writeVarInt(indicatorType);
+        buf.writeVarInt(damagePercent);
+        buf.writeBoolean(negativeEffectPotion);
+    }
+
+    @Override
+    public ResourceLocation id() {
+        return ID;
     }
 }

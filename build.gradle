@@ -5,14 +5,14 @@
 subprojects {
 	apply plugin: 'java'
 
-	// The Minecraft version this branch targets (1.21.1; 26.2 and 26.3 are built from main).
-	ext.minecraftVersion = project.findProperty('mc') ?: '1.21.1'
+	// The Minecraft version this branch targets (1.20.1; 1.21.1 is on mc1.21.1, 26.x on main).
+	ext.minecraftVersion = project.findProperty('mc') ?: '1.20.1'
 	ext.mcKey = ext.minecraftVersion.replace('.', '_')
 	ext.modVersion = "${project.mod_version}+${ext.minecraftVersion}"
 	ext.modJavaVersion = (project.java_version as String).toInteger()
 
-	// "1.21.1" -> "[1.21.1,1.21.2)": 1.21.2 changed much of the code this build is compiled
-	// against, so a build never claims to support it.
+	// "1.20.1" -> "[1.20.1,1.20.2)": 1.20.2 changed much of the code this build is compiled
+	// against (networking above all), so a build never claims to support it.
 	def parts = ext.minecraftVersion.tokenize('.')
 	ext.minecraftRange = "[${ext.minecraftVersion},${parts[0]}.${parts[1]}.${(parts[2] as int) + 1})"
 
@@ -31,7 +31,7 @@ subprojects {
 	}
 
 	dependencies {
-		// Minecraft 1.21.1 does not ship JSpecify (26.x does); the annotations are compile-time only.
+		// Minecraft 1.20.1 does not ship JSpecify (26.x does); the annotations are compile-time only.
 		compileOnly 'org.jspecify:jspecify:1.0.0'
 		testCompileOnly 'org.jspecify:jspecify:1.0.0'
 
@@ -82,6 +82,6 @@ subprojects {
 // Convenience: build every loader.
 tasks.register('buildAll') {
 	group = 'build'
-	description = 'Builds the Fabric, NeoForge and Forge jars for Minecraft 1.21.1.'
+	description = 'Builds the Fabric, NeoForge and Forge jars for Minecraft 1.20.1.'
 	dependsOn ':fabric:build', ':neoforge:build', ':forge:build'
 }

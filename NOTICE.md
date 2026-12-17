@@ -27,7 +27,7 @@ under the same license.
 
 ## This port
 
-Port of version 2.0 to Minecraft 1.21.1, 26.2 and 26.3, for Fabric, NeoForge and Forge, by Romoslayer.
+Port of version 2.0 to Minecraft 1.20.1, 1.21.1, 26.2, 26.3 and 26.4, for Fabric, NeoForge and Forge, by Romoslayer.
 
 **License:** this port, as an adaptation of a CC BY-SA 4.0 work, is itself licensed under
 **CC BY-SA 4.0**. The full license text is in [`LICENSE`](LICENSE) and is included in every jar.
@@ -93,5 +93,11 @@ Gameplay behaviour and every config option are kept from version 2.0. Changed:
   shader-colour tint; the Fabric mixins target `LivingEntity#hurt` and `ThrownPotion#onHit`; the
   "shield about to break" check uses the game's own shield-disabling test (`canDisableShield`,
   and on Forge the attacker's weapon); key mappings keep the same category translation key.
+- **Minecraft 1.20.1 builds.** The 1.21.1 code, adapted to Minecraft 1.20.1 (Java 17; Fabric with
+  Mojang mappings and Fabric API 0.92, Forge 47, NeoForge 47.1): the two messages are written to a
+  plain byte buffer (1.20.1 has no payload types), sent on Fabric's per-message channels and on a
+  Forge `SimpleChannel` that clients without the mod can ignore; the HUD is a Forge GUI overlay;
+  Fabric reports every hit from the end of `LivingEntity#hurt` (Fabric API 0.92 has no damage
+  event); the NeoForge jar is built from the Forge sources, so it has no config screen.
 - **Mod name.** Shown as "Hit Indication (Port)". The mod descriptions and project pages state that
   it is an unofficial port, not affiliated with or endorsed by the original authors.

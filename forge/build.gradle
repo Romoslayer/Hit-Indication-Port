@@ -1,51 +1,48 @@
 plugins {
-	id 'net.minecraftforge.gradle' version "${forgegradle_version}"
+	// Forge 47 for 1.20.1 builds with ModDevGradle's legacy plugin (as the user's other 1.20.1 ports do).
+	id 'net.neoforged.moddev.legacyforge' version "${moddev_version}"
 }
 
 base {
 	archivesName = "${archives_base_name}-forge"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(modJavaVersion)
+def loaderVersion = project.property("mc_${mcKey}_forge")
 
-def forgeVersion = project.property("mc_${mcKey}_forge")
-// "1.21.1-52.1.16" -> "52": the Forge major version, which mods.toml's ranges use.
-def forgeMajor = forgeVersion.tokenize('-')[1].tokenize('.')[0]
-
-minecraft {
-	// 1.21.1 still ships obfuscated; build against Mojang's names, which Forge also runs on.
-	mappings channel: 'official', version: minecraftVersion
+legacyForge {
+	enable {
+		forgeVersion = loaderVersion
+	}
 
 	runs {
 		configureEach {
-			workingDir = layout.projectDirectory.dir('run')
+			gameDirectory = file('run')
 		}
-
-		register('client')
-
-		register('server') {
-			args '--nogui'
+		client {
+			client()
+		}
+		server {
+			server()
+			programArgument '--nogui'
 		}
 	}
-}
 
-repositories {
-	minecraft.mavenizer(it)
-	maven fg.forgeMaven
-	maven fg.minecraftLibsMaven
-	mavenCentral()
-}
-
-dependencies {
-	implementation minecraft.dependency("net.minecraftforge:forge:${forgeVersion}")
+	mods {
+		hitindication {
+			sourceSet sourceSets.main
+		}
+	}
 }
 
 processResources {
 	def version = project.version
 	def minecraft = minecraftVersion
 	def mcRange = minecraftRange
-	// The resource pack format of Minecraft 1.21.1.
-	def packFormat = [ '1.21.1': 34 ][minecraftVersion]
+	// "1.20.1-47.4.26" -> "47": the major version, which mods.toml's ranges use (Forge 47 and
+	// NeoForge 47.1 both load as "forge").
+	def forgeMajor = loaderVersion.tokenize('-')[1].tokenize('.')[0]
+	// The resource pack format of Minecraft 1.20.1.
+	def packFormat = [ '1.20.1': 15 ][minecraftVersion]
 	inputs.property 'version', version
 	inputs.property 'minecraft', minecraft
 	inputs.property 'minecraftRange', mcRange

@@ -1,8 +1,8 @@
 # Hit Indication (Port)
 
 Hit indicators that show where damage came from, as in Call of Duty or Halo, ported to
-**Minecraft 1.21.1** (this branch; 26.2 and 26.3 are on `main`) for **Fabric**, **NeoForge** and
-**Forge**.
+**Minecraft 1.20.1** (this branch; 1.21.1 is on `mc1.21.1`, 26.2, 26.3 and 26.4 are on `main`) for
+**Fabric**, **NeoForge** and **Forge**.
 
 This is an **unofficial** port of [Hit Indication](https://modrinth.com/mod/hit-indication) by
 Hamester and Axovoxel ([source](https://github.com/TheHamester/HitIndicator)), licensed
@@ -27,11 +27,10 @@ it can still join.
 
 ## Configuration
 
-- **NeoForge:** `config/hitindication-client.toml` (same file and keys as the original), or
-  Mods → Hit Indication → Config. Edits to the file apply while the game is running.
-- **Forge:** `config/hitindication-client.toml`, the same file and keys as on NeoForge. Edits to
-  the file apply while the game is running. Forge has no built-in config screen, so there is no
-  Config button in its Mods list.
+- **Forge and NeoForge:** `config/hitindication-client.toml` (same file and keys as the original).
+  Edits to the file apply while the game is running. On 1.20.1 NeoForge is still a Forge fork and
+  uses the same build as Forge; neither has a built-in config screen, so there is no Config button
+  in the Mods list.
 - **Fabric:** `config/hitindication-client.json`, or the config button in
   [Mod Menu](https://modrinth.com/mod/modmenu) when [Cloth Config](https://modrinth.com/mod/cloth-config)
   is also installed. The file is read when the game starts, so edit it with the game closed (or use
@@ -44,18 +43,18 @@ distant hits.
 
 ## Requirements
 
-| | Minecraft 1.21.1 |
+| | Minecraft 1.20.1 |
 |---|---|
 | Fabric | Fabric Loader 0.19.5+, Fabric API |
-| NeoForge | NeoForge 21.1.x |
-| Forge | Forge 52.x |
+| NeoForge | NeoForge 47.1.x |
+| Forge | Forge 47.x |
 
-Java 21.
+Java 17.
 
 ## Building
 
 ```bash
-./gradlew buildAll   # Fabric, NeoForge and Forge for 1.21.1
+./gradlew buildAll   # Fabric, NeoForge and Forge for 1.20.1
 ```
 
 Jars land in `fabric/build/libs/`, `neoforge/build/libs/` and `forge/build/libs/`.

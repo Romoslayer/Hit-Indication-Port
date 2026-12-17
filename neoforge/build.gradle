@@ -1,18 +1,25 @@
 plugins {
-	id 'net.neoforged.moddev' version "${moddev_version}"
+	id 'net.neoforged.moddev.legacyforge' version "${moddev_version}"
 }
 
 base {
 	archivesName = "${archives_base_name}-neoforge"
 }
 
-def neoForgeVersion = project.property("mc_${mcKey}_neoforge")
-// "21.1.255" -> "[21.1,21.2)": NeoForge's own version range for this Minecraft version.
-def neoParts = neoForgeVersion.tokenize('.')
-def neoForgeRange = "[${neoParts[0]}.${neoParts[1]},${neoParts[0]}.${(neoParts[1] as int) + 1})"
+// NeoForge 47.1 is still a Forge fork on 1.20.1 (same packages, same mods.toml, same "forge" mod
+// id), so this builds the Forge module's sources and metadata against NeoForge instead of Forge.
+def forgeProject = project(':forge')
+sourceSets.main {
+	java.srcDir forgeProject.file('src/main/java')
+	resources.srcDir forgeProject.file('src/main/resources')
+}
 
-neoForge {
-	version = neoForgeVersion
+def loaderVersion = project.property("mc_${mcKey}_neoforge")
+
+legacyForge {
+	enable {
+		neoForgeVersion = loaderVersion
+	}
 
 	runs {
 		configureEach {
@@ -23,7 +30,7 @@ neoForge {
 		}
 		server {
 			server()
-			programArguments = ['--nogui']
+			programArgument '--nogui'
 		}
 	}
 
@@ -38,12 +45,21 @@ processResources {
 	def version = project.version
 	def minecraft = minecraftVersion
 	def mcRange = minecraftRange
+	// "1.20.1-47.4.26" -> "47": the major version, which mods.toml's ranges use (Forge 47 and
+	// NeoForge 47.1 both load as "forge").
+	def forgeMajor = loaderVersion.tokenize('-')[1].tokenize('.')[0]
+	// The resource pack format of Minecraft 1.20.1.
+	def packFormat = [ '1.20.1': 15 ][minecraftVersion]
 	inputs.property 'version', version
 	inputs.property 'minecraft', minecraft
 	inputs.property 'minecraftRange', mcRange
-	inputs.property 'neoForgeRange', neoForgeRange
+	inputs.property 'forgeMajor', forgeMajor
+	inputs.property 'packFormat', packFormat
 
-	filesMatching('META-INF/neoforge.mods.toml') {
-		expand 'version': version, 'minecraft': minecraft, 'minecraftRange': mcRange, 'neoForgeRange': neoForgeRange
+	filesMatching('META-INF/mods.toml') {
+		expand 'version': version, 'minecraft': minecraft, 'minecraftRange': mcRange, 'forgeMajor': forgeMajor
+	}
+	filesMatching('pack.mcmeta') {
+		expand 'packFormat': packFormat
 	}
 }

@@ -108,7 +108,7 @@ public class HitEvents {
      * @param source the source the game passed along with the effect
      */
     public static void onEffectApplied(LivingEntity target, MobEffectInstance effect, @Nullable Entity source) {
-        if(!(target instanceof ServerPlayer player) || effect.getEffect().value().isBeneficial())
+        if(!(target instanceof ServerPlayer player) || effect.getEffect().isBeneficial())
             return;
 
         Entity potion;
@@ -130,7 +130,7 @@ public class HitEvents {
 
         // Poison and Wither hurt over time, so the original showed them like damage rather than as
         // a "non-damaging negative potion".
-        boolean damaging = effect.is(MobEffects.POISON) || effect.is(MobEffects.WITHER);
+        boolean damaging = effect.getEffect() == MobEffects.POISON || effect.getEffect() == MobEffects.WITHER;
         PotionHits.recordEffect(player, potion, owner, damaging);
     }
 

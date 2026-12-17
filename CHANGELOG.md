@@ -15,6 +15,10 @@ New:
 - Minecraft 1.21.1 support: Fabric, NeoForge (21.1) and Forge (52) builds with the same features,
   config files and keys as the 26.x builds (`2.0.1+1.21.1`, Java 21). Built from the `mc1.21.1`
   branch and released after the 26.x jars, under the same version.
+- Minecraft 1.20.1 support: Fabric, NeoForge (47.1) and Forge (47) builds with the same features,
+  config files and keys (`2.0.1+1.20.1`, Java 17). NeoForge 47.1 is still a Forge fork, so its jar
+  is built from the Forge sources and, like Forge, has no built-in config screen. Built from the
+  `mc1.20.1` branch and released after the other jars, under the same version.
 
 Fixes:
 

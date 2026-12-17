@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Records the damage a hit takes from the player's health, after armor, enchantments and
- * absorption: the value NeoForge's LivingDamageEvent.Post#getHealthDamage reports. Unlike the drop
+ * absorption: the value Forge's LivingDamageEvent reports. Unlike the drop
  * in health, it is not cut short by death or a totem.
  */
 @Mixin(Player.class)

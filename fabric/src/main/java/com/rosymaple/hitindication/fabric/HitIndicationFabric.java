@@ -2,14 +2,13 @@ package com.rosymaple.hitindication.fabric;
 
 import com.rosymaple.hitindication.HitIndication;
 import com.rosymaple.hitindication.event.HitEvents;
-import com.rosymaple.hitindication.networking.AddHitIndicatorS2CPacket;
-import com.rosymaple.hitindication.networking.SetHitMarkerS2CPacket;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
@@ -20,7 +19,7 @@ import java.util.Deque;
 public class HitIndicationFabric implements ModInitializer {
     // One frame per LivingEntity#hurt call in progress, innermost first. Collects the damage
     // the hit takes from a player's health (see PlayerMixin), so it can be reported the way
-    // NeoForge's getHealthDamage does; Fabric's AFTER_DAMAGE only gives the damage before armor.
+    // Forge's LivingDamageEvent does (after armor and absorption).
     // Only touched on the server thread.
     private static final Deque<HurtFrame> HURTS = new ArrayDeque<>();
 
@@ -36,17 +35,16 @@ public class HitIndicationFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        HitIndication.setPlatform((player, payload) -> {
-            if(ServerPlayNetworking.canSend(player, payload.type()))
-                ServerPlayNetworking.send(player, payload);
+        // Players whose client does not have the mod never registered the channel and are skipped.
+        HitIndication.setPlatform((player, packet) -> {
+            if(ServerPlayNetworking.canSend(player, packet.id())) {
+                FriendlyByteBuf buf = PacketByteBufs.create();
+                packet.write(buf);
+                ServerPlayNetworking.send(player, packet.id(), buf);
+            }
         });
 
-        PayloadTypeRegistry.playS2C().register(AddHitIndicatorS2CPacket.TYPE, AddHitIndicatorS2CPacket.STREAM_CODEC);
-        PayloadTypeRegistry.playS2C().register(SetHitMarkerS2CPacket.TYPE, SetHitMarkerS2CPacket.STREAM_CODEC);
-
-        // AFTER_DAMAGE skips fatal hits; LivingEntityMixin reports those.
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) ->
-                afterDamage(entity, source, damageTaken, blocked));
+        // Fabric API 0.92 (1.20.1) has no AFTER_DAMAGE event; LivingEntityMixin reports every hit.
         ServerLivingEntityEvents.AFTER_DEATH.register(HitEvents::onKill);
 
         ServerTickEvents.END_SERVER_TICK.register(server -> HitEvents.onServerTickEnd());
