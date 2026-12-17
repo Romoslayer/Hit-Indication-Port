@@ -18,6 +18,10 @@ New:
 - Minecraft 26.4 support: Fabric (Fabric Loader 0.20+), NeoForge (26.4) and Forge (67) builds with
   the same features, config files and keys (`2.0.1+26.4`). Released after the other jars, under
   the same version.
+- Minecraft 1.20.1 support: Fabric, NeoForge (47.1) and Forge (47) builds with the same features,
+  config files and keys (`2.0.1+1.20.1`, Java 17). NeoForge 47.1 is still a Forge fork, so its jar
+  is built from the Forge sources and, like Forge, has no built-in config screen. Built from the
+  `mc1.20.1` branch and released after the other jars, under the same version.
 
 Fixes:
 
